@@ -3,16 +3,16 @@ const cartDialog = document.querySelector('#cart');
 const filterDialog = document.querySelector('#filters');
 const sizeDialog = document.querySelector('#sizes');
 const announcement = document.querySelector('#announcement');
-const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
-const numbers = new Intl.PluralRules('ru-RU');
-const quantityLabel = (count) => ({ one: 'товар', few: 'товара', many: 'товаров' }[numbers.select(count)] || 'товаров');
+let money;
+let numbers;
+const quantityLabel = (count) => t(({ one: 'товар', few: 'товара', many: 'товаров' })[numbers.select(count)] || 'товаров');
 const asset = (name) => 'assets/' + name + '.webp';
 const findProduct = (id) => products.find((product) => product.id === id);
 const productLink = (product) => '#product?id=' + product.id;
 const isSized = (product) => ['harness', 'collar'].includes(product.category);
-const colorName = (color) => colors[color][0];
+const colorName = (color) => t(colors[color][0]);
 const productImage = (product, color) => product.variantImages?.[color] || product.image;
-const closeButton = '<button class="icon-button close-button" type="button" data-close aria-label="Закрыть"></button>';
+const closeButton = () => `<button class="icon-button close-button" type="button" data-close aria-label="${t('Закрыть')}"></button>`;
 const readHash = () => {
   const [view, search = ''] = location.hash.slice(1).split('?');
   return { view: ['catalog', 'product'].includes(view) ? view : 'home', params: new URLSearchParams(search) };
@@ -20,7 +20,7 @@ const readHash = () => {
 
 let currentView;
 let productState;
-let selectedWalk = walks.at(-1);
+let selectedWalk;
 let purchased = false;
 let cart = [];
 try {
@@ -96,7 +96,7 @@ function drawPostmark() {
   }
   ctx.font = 'bold 12px Arial';
   ctx.textAlign = 'center';
-  const name = 'НОС ПО ВЕТРУ';
+  const name = t('НОС ПО ВЕТРУ');
   [...name].forEach((letter, index) => {
     ctx.save();
     ctx.rotate((index - (name.length - 1) / 2) * .244);
@@ -198,7 +198,7 @@ function walkPreview(walk) {
     + '<div class="walk-scene">'
     + picture(walk.image, '', 'width="650" height="650"')
     + '<div><h3>' + walk.name + '</h3><p>' + walk.description + '</p></div></div>'
-    + '<div class="walk-kit"><ul aria-label="Товары для этого маршрута">' + picks.map((product) =>
+    + `<div class="walk-kit"><ul aria-label="${t('Товары для этого маршрута')}">` + picks.map((product) =>
       '<li><a href="' + productLink(product) + '&walk=' + walk.id + '">' + picture(product.image, '', 'loading="lazy" width="54" height="54"')
       + '<span>' + product.name + '</span></a></li>').join('')
     + '</ul></div></div>';
@@ -213,32 +213,32 @@ function homePage() {
       + (walk === selectedWalk) + '"><span aria-hidden="true"></span>' + walk.name + '</button>';
   }).join('');
   return '<section class="hero shell">'
-    + '<div class="hero-copy"><p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span>Аксессуары для собак</p>'
-    + '<h1>Соберите<br>свою <em>прогулку.</em></h1>'
-    + '<p class="hero-description">Шлейки, поводки и маленькие радости для больших прогулок.</p>'
-    + '<div class="hero-actions"><a class="button primary" href="#home?section=walks">Выбрать маршрут</a><a class="text-link" href="#catalog">В каталог</a></div></div>'
-    + '<div class="hero-photo"><div class="postcard">' + picture('summer-trail', 'Рыжая собака в шафрановой шлейке бежит по лугу', 'fetchpriority="high" width="1402" height="1122"') + '</div>'
+    + `<div class="hero-copy"><p class="eyebrow"><span class="trail-mark" aria-hidden="true"></span>${t('Аксессуары для собак')}</p>`
+    + `<h1>${t('Соберите<br>свою <em>прогулку.</em>')}</h1>`
+    + `<p class="hero-description">${t('Шлейки, поводки и маленькие радости для больших прогулок.')}</p>`
+    + `<div class="hero-actions"><a class="button primary" href="#home?section=walks">${t('Выбрать маршрут')}</a><a class="text-link" href="#catalog">${t('В каталог')}</a></div></div>`
+    + '<div class="hero-photo"><div class="postcard">' + picture('summer-trail', t('Рыжая собака в шафрановой шлейке бежит по лугу'), 'fetchpriority="high" width="1402" height="1122"') + '</div>'
     + '<canvas class="postmark" width="368" height="264" aria-hidden="true"></canvas>'
-    + '<button type="button" class="hero-hotspot" data-hotspot aria-controls="hero-item" aria-expanded="false" aria-label="Шлейка на фото"><span aria-hidden="true"></span><span class="hotspot-caption">Что на мне?</span></button>'
+    + `<button type="button" class="hero-hotspot" data-hotspot aria-controls="hero-item" aria-expanded="false" aria-label="${t('Шлейка на фото')}"><span aria-hidden="true"></span><span class="hotspot-caption">${t('Что на мне?')}</span></button>`
     + '<a class="hero-item" id="hero-item" inert href="' + productLink(featured) + '">'
-    + picture(featured.image, '', 'width="60" height="60"') + '<span><small>Смотреть шлейку</small><strong>' + featured.name + '</strong><span class="price">'
+    + picture(featured.image, '', 'width="60" height="60"') + `<span><small>${t('Смотреть шлейку')}</small><strong>` + featured.name + '</strong><span class="price">'
     + money.format(featured.price) + '</span></span></a></div></section>'
-    + '<section class="shell section walks" id="walks"><div class="section-heading"><h2>Куда <em>гуляем?</em></h2>'
-    + '<p>Выберите точку на карте и посмотрите, что пригодится в пути.</p></div>'
-    + '<div class="walk-board"><div class="map-panel" role="group" aria-label="Карта маршрутов">'
+    + `<section class="shell section walks" id="walks"><div class="section-heading"><h2>${t('Куда <em>гуляем?</em>')}</h2>`
+    + `<p>${t('Выберите точку на карте и посмотрите, что пригодится в пути.')}</p></div>`
+    + `<div class="walk-board"><div class="map-panel" role="group" aria-label="${t('Карта маршрутов')}">`
     + '<canvas id="walk-map" width="1440" height="960" aria-hidden="true"></canvas>' + points
     + '</div><div class="walk-preview" id="walk-preview">' + walks.map(walkPreview).join('')
-    + '<a class="button map-link" href="#catalog?walk=' + selectedWalk.id + '">Все товары маршрута</a></div></div></section>'
-    + '<section class="shell section favorites"><div class="section-heading"><h2>Берут <em>на прогулку</em></h2>'
-    + '<a class="text-link" href="#catalog">Смотреть весь каталог</a></div>'
+    + '<a class="button map-link" href="#catalog?walk=' + selectedWalk.id + `">${t('Все товары маршрута')}</a></div></div></section>`
+    + `<section class="shell section favorites"><div class="section-heading"><h2>${t('Берут <em>на прогулку</em>')}</h2>`
+    + `<a class="text-link" href="#catalog">${t('Смотреть весь каталог')}</a></div>`
     + '<div class="product-grid home-grid">' + products.slice(0, 4).map(productCard).join('') + '</div></section>'
-    + '<section class="shell about"><div><h2>О магазине</h2><p>«Нос по ветру» — магазин аксессуаров для прогулок с собакой. В нём можно собрать комплект под привычный маршрут: от шлейки и поводка до миски для привала.</p></div>'
+    + `<section class="shell about"><div><h2>${t('О магазине')}</h2><p>${t('«Нос по ветру» — магазин аксессуаров для прогулок с собакой. В нём можно собрать комплект под привычный маршрут: от шлейки и поводка до миски для привала.')}</p></div>`
     + routeDrawing('hero') + '</section>';
 }
 
 function crumb(last, catalogLink) {
-  const middle = catalogLink ? '<a href="' + catalogLink + '">Каталог</a><span aria-hidden="true">/</span>' : '';
-  return '<nav class="crumbs" aria-label="Хлебные крошки"><a href="#home">Главная</a><span aria-hidden="true">/</span>'
+  const middle = catalogLink ? '<a href="' + catalogLink + `">${t('Каталог')}</a><span aria-hidden="true">/</span>` : '';
+  return `<nav class="crumbs" aria-label="${t('Хлебные крошки')}"><a href="#home">${t('Главная')}</a><span aria-hidden="true">/</span>`
     + middle + '<span aria-current="page">' + last + '</span></nav>';
 }
 
@@ -249,9 +249,9 @@ function facetGroup(title, name, options, active) {
 }
 
 function filters(category, walk) {
-  const categoryFilters = facetGroup('Категория', 'category', [['', 'Все аксессуары'], ...Object.entries(categories)], category);
+  const categoryFilters = facetGroup(t('Категория'), 'category', [['', t('Все аксессуары')], ...Object.entries(categories)], category);
   return walk === undefined ? categoryFilters : categoryFilters
-    + facetGroup('Маршрут', 'walk', [['', 'Любой маршрут'], ...walks.map(({ id, name }) => [id, name])], walk);
+    + facetGroup(t('Маршрут'), 'walk', [['', t('Любой маршрут')], ...walks.map(({ id, name }) => [id, name])], walk);
 }
 
 function catalogParams(params) {
@@ -263,7 +263,7 @@ function catalogParams(params) {
 
 function shopCard(product, suffix, list = false) {
   const link = productLink(product) + suffix;
-  const name = product.name.replace(/«(.+)»$/, '<em>«$1»</em>');
+  const name = product.name.replace(/(«[^»]+»|“[^”]+”)$/, '<em>$1</em>');
   const title = '<h3><a href="' + link + '">' + name + '</a></h3>';
   const photo = '<a class="product-photo" href="' + link + '" aria-label="' + product.name + '">'
     + picture(product.image, '', 'loading="lazy" width="410" height="410"') + '</a>';
@@ -277,16 +277,16 @@ function shopCard(product, suffix, list = false) {
   }
   return article + '<div class="print"><div class="print-sides">' + photo
     + '<div class="print-back" id="note-' + product.id + '" inert>'
-    + '<p>' + (product.note || product.spec) + '</p><a href="' + link + '">Подробнее</a></div></div>'
+    + '<p>' + (product.note || product.spec) + '</p><a href="' + link + `">${t('Подробнее')}</a></div></div>`
     + '<button type="button" class="turn" data-turn aria-expanded="false" aria-controls="note-' + product.id
-    + '" aria-label="Характеристики · ' + product.name + '" title="Характеристики"><span aria-hidden="true">i</span></button></div>'
+    + `" aria-label="${t('Характеристики')} · ` + product.name + `" title="${t('Характеристики')}"><span aria-hidden="true">i</span></button></div>`
     + title + '<div class="print-bottom">' + price + swatches + '</div></article>';
 }
 
 function viewSwitch(list) {
-  return '<div class="view-switch" role="group" aria-label="Вид каталога">'
-    + '<button type="button" data-view="grid" aria-pressed="' + !list + '" title="Витрина" aria-label="Витрина"><i></i></button>'
-    + '<button type="button" data-view="list" aria-pressed="' + list + '" title="Список для сравнения" aria-label="Список для сравнения"><i></i></button></div>';
+  return `<div class="view-switch" role="group" aria-label="${t('Вид каталога')}">`
+    + '<button type="button" data-view="grid" aria-pressed="' + !list + `" title="${t('Витрина')}" aria-label="${t('Витрина')}"><i></i></button>`
+    + '<button type="button" data-view="list" aria-pressed="' + list + `" title="${t('Список для сравнения')}" aria-label="${t('Список для сравнения')}"><i></i></button></div>`;
 }
 
 function catalogPage(params) {
@@ -294,28 +294,28 @@ function catalogPage(params) {
   const { category, walk, sort } = catalogParams(params);
   const filtered = products.filter((product) => (!walk || product.walk.includes(walk.id)) && (!category || product.category === category));
   if (sort) filtered.sort((a, b) => sort === 'price-up' ? a.price - b.price : b.price - a.price);
-  const reset = category || walk ? '<button class="quiet" type="button" data-reset>Сбросить фильтры</button>' : '';
+  const reset = category || walk ? `<button class="quiet" type="button" data-reset>${t('Сбросить фильтры')}</button>` : '';
   const pills = [
-    walk ? '<button class="filter-pill" data-remove="walk" aria-label="Убрать фильтр «' + walk.name + '»">' + walk.name + '<span aria-hidden="true">×</span></button>' : '',
-    category ? '<button class="filter-pill" data-remove="category" aria-label="Убрать фильтр «' + categories[category] + '»">' + categories[category] + '<span aria-hidden="true">×</span></button>' : '',
+    walk ? '<button class="filter-pill" data-remove="walk" aria-label="' + t('Убрать фильтр «{value}»', walk.name) + '">' + walk.name + '<span aria-hidden="true">×</span></button>' : '',
+    category ? '<button class="filter-pill" data-remove="category" aria-label="' + t('Убрать фильтр «{value}»', categories[category]) + '">' + categories[category] + '<span aria-hidden="true">×</span></button>' : '',
   ].join('');
   const suffix = params.size ? '&' + params.toString() : '';
-  const empty = '<div class="empty"><h2>Здесь пока пусто</h2><p>Попробуйте изменить маршрут или выбрать другую категорию.</p>'
-    + '<button class="button primary" type="button" data-reset>Сбросить фильтры</button></div>';
-  const routeFilters = [{ id: '', name: 'Все маршруты' }, ...walks].map(({ id, name }) =>
+  const empty = `<div class="empty"><h2>${t('Здесь пока пусто')}</h2><p>${t('Попробуйте изменить маршрут или выбрать другую категорию.')}</p>`
+    + `<button class="button primary" type="button" data-reset>${t('Сбросить фильтры')}</button></div>`;
+  const routeFilters = [{ id: '', name: t('Все маршруты') }, ...walks].map(({ id, name }) =>
     '<button class="catalog-route" type="button" data-catalog-walk="' + id + '" aria-pressed="' + (id === (walk?.id || '')) + '">' + name + '</button>'
   ).join('');
-  return '<section class="shell catalog">' + crumb('Каталог')
-    + '<div class="catalog-banner"><h1>Каталог <em>аксессуаров.</em></h1>'
-    + '<div class="catalog-routes" role="group" aria-label="Подбор по маршруту">' + routeFilters + '</div>'
+  return '<section class="shell catalog">' + crumb(t('Каталог'))
+    + `<div class="catalog-banner"><h1>${t('Каталог <em>аксессуаров.</em>')}</h1>`
+    + `<div class="catalog-routes" role="group" aria-label="${t('Подбор по маршруту')}">` + routeFilters + '</div>'
     + picture('catalog-walk', '', 'class="catalog-art" fetchpriority="high"') + '</div>'
     + '<div class="catalog-layout"><aside class="desktop-filters"><form class="filter-form" data-desktop-filters>'
     + filters(category) + reset + '</form></aside><div class="catalog-results">'
     + '<div class="catalog-controls"><span class="result-count">' + filtered.length + ' ' + quantityLabel(filtered.length) + '</span>'
-    + '<button class="button outline mobile-filter" type="button" data-filter-open><span class="filter-icon" aria-hidden="true"></span>Фильтры'
+    + `<button class="button outline mobile-filter" type="button" data-filter-open><span class="filter-icon" aria-hidden="true"></span>${t('Фильтры')}`
     + (category || walk ? '<strong>' + (Number(!!category) + Number(!!walk)) + '</strong>' : '') + '</button>'
-    + '<label class="sort"><span class="visually-hidden">Сортировка</span><select data-sort>'
-    + [['', 'По популярности'], ['price-up', 'Сначала дешевле'], ['price-down', 'Сначала дороже']]
+    + `<label class="sort"><span class="visually-hidden">${t('Сортировка')}</span><select data-sort>`
+    + [['', t('По популярности')], ['price-up', t('Сначала дешевле')], ['price-down', t('Сначала дороже')]]
       .map(([key, name]) => '<option value="' + key + '"' + (sort === key ? ' selected' : '') + '>' + name + '</option>').join('')
     + '</select></label>' + viewSwitch(list) + '</div>'
     + (pills ? '<div class="filter-pills">' + pills + '</div>' : '')
@@ -330,9 +330,9 @@ function galleryData() {
   const main = standard && product.galleryImage ? product.galleryImage : productImage(product, color);
   const fit = standard && product.fit;
   const source = gallery === 'fit' ? fit : main;
-  const notes = photoNotes[source];
-  const tabs = [['product', product.category === 'harness' ? 'Шлейка' : 'Товар', main],
-    ...(fit ? [['fit', 'На собаке', fit]] : []), ['detail', 'Детали', main]];
+  const notes = photoNotes[source].map(([x, y, label, side]) => [x, y, t(label), side]);
+  const tabs = [['product', product.category === 'harness' ? t('Шлейка') : t('Товар'), main],
+    ...(fit ? [['fit', t('На собаке'), fit]] : []), ['detail', t('Детали'), main]];
   return { source, notes, tabs };
 }
 
@@ -349,16 +349,16 @@ function gallery() {
   const thumbs = tabs.map(([key, label, image]) => '<button type="button" class="gallery-tab" data-gallery="' + key
     + '" aria-pressed="' + (current === key) + '"><span class="gallery-tab-photo">' + picture(image, '', 'width="54" height="54"')
     + '</span><span>' + label + '</span></button>').join('');
-  const alt = current === 'fit' ? 'Посадка шлейки на собаке' : product.name + ', ' + colorName(color);
+  const alt = current === 'fit' ? t('Посадка шлейки на собаке') : product.name + ', ' + colorName(color);
   const [x, y, title] = notes[point];
   const closeup = current === 'detail';
   return '<div class="gallery-photo' + (product.galleryImage ? ' wide' : '') + (closeup ? ' closeup' : '')
     + '" style="--focus-x:' + x + '%;--focus-y:' + y + '%">'
     + picture(source, alt, 'fetchpriority="high"') + (closeup
       ? '<button class="macro-next" type="button" data-next-note><span data-macro-label aria-live="polite">' + title
-        + '</span><span>Дальше <b data-counter>' + (point + 1) + '/' + notes.length + '</b></span></button>'
+        + `</span><span>${t('Дальше')} <b data-counter>` + (point + 1) + '/' + notes.length + '</b></span></button>'
       : galleryMarkers(notes)) + '</div>'
-    + '<div class="gallery-tabs" role="group" aria-label="Фотографии товара">' + thumbs + '</div>';
+    + `<div class="gallery-tabs" role="group" aria-label="${t('Фотографии товара')}">` + thumbs + '</div>';
 }
 
 function selectPoint(index) {
@@ -377,9 +377,9 @@ function selectPoint(index) {
 }
 
 function bundleChoice(product, pair) {
-  return '<label class="bundle"><input type="checkbox" data-bundle><span class="bundle-copy"><strong>Собрать комплект</strong>'
+  return `<label class="bundle"><input type="checkbox" data-bundle${productState.bundle ? ' checked' : ''}><span class="bundle-copy"><strong>${t('Собрать комплект')}</strong>`
     + '<small>' + pair.name + ' · +' + money.format(pair.price) + '</small></span>'
-    + '<span class="bundle-prints" aria-hidden="true">' + picture(product.image, '', 'data-bundle-image width="56" height="56"')
+    + '<span class="bundle-prints" aria-hidden="true">' + picture(productImage(product, productState.color), '', 'data-bundle-image width="56" height="56"')
     + '<i></i>' + picture(pair.image, '', 'width="56" height="56"') + '</span></label>';
 }
 
@@ -388,17 +388,19 @@ function variants(product) {
     + '" aria-label="' + colorName(color) + '" aria-pressed="' + (productState.color === color) + '">' + swatch(color) + '</button>').join('');
   const sizes = ['S', 'M', 'L'].map((size) => '<button type="button" class="size" data-size="' + size
     + '" aria-pressed="' + (productState.size === size) + '">' + size + '</button>').join('');
-  return '<fieldset class="variant-field"><legend>Цвет <span data-color-name>' + colorName(productState.color) + '</span></legend>'
+  return `<fieldset class="variant-field"><legend>${t('Цвет')} <span data-color-name>` + colorName(productState.color) + '</span></legend>'
     + '<div class="variant-row">' + variantButtons + '</div></fieldset>'
-    + (isSized(product) ? '<div class="size-area"><fieldset class="variant-field"><legend>Размер</legend><div class="variant-row">' + sizes
-      + '</div></fieldset><button type="button" class="quiet size-open" data-size-open>Таблица размеров</button></div>' : '');
+    + (isSized(product) ? `<div class="size-area"><fieldset class="variant-field"><legend>${t('Размер')}</legend><div class="variant-row">` + sizes
+      + `</div></fieldset><button type="button" class="quiet size-open" data-size-open>${t('Таблица размеров')}</button></div>` : '');
 }
 
-function productPage(product, params) {
-  const displayName = product.name.replace(/«(.+)»$/, '<em>«$1»</em>');
+function productPage(product, params, keepSelection) {
+  const displayName = product.name.replace(/(«[^»]+»|“[^”]+”)$/, '<em>$1</em>');
   const pair = findProduct(product.pair);
   const size = product.category === 'collar' ? 'S' : 'M';
-  productState = { product, color: product.colors[0], size: isSized(product) ? size : '', gallery: 'product', point: 0, bundle: false };
+  productState = keepSelection && productState?.product.id === product.id
+    ? { ...productState, product }
+    : { product, color: product.colors[0], size: isSized(product) ? size : '', gallery: 'product', point: 0, bundle: false };
   const catalogSearch = new URLSearchParams(params);
   catalogSearch.delete('id');
   const related = products.filter((item) => item.id !== product.id && item.id !== product.pair && item.walk.some((walk) => product.walk.includes(walk))).slice(0, 3);
@@ -412,18 +414,18 @@ function productPage(product, params) {
     + '<div class="product-info"><p class="product-description">' + product.description + '</p>'
     + '<div class="product-options">' + variants(product) + '</div>'
     + (pair ? bundleChoice(product, pair) : '')
-    + '<button class="button primary add-button" type="button" data-add><span data-add-label>В корзину</span><span data-add-price>' + money.format(product.price) + '</span></button>'
-    + '<div class="product-routes"><p>Подходит для прогулок</p><div>' + routeLinks + '</div></div>'
-    + '<div class="product-details"><details><summary>Характеристики</summary><p>' + product.spec + '</p></details>'
-    + '<details><summary>Уход</summary><p>Промойте загрязнения тёплой водой и дайте изделию высохнуть при комнатной температуре.</p></details></div></div></div>'
-    + '<section class="section related"><div class="section-heading"><h2>Может пригодиться</h2><a class="text-link" href="#catalog">Весь каталог</a></div>'
+    + `<button class="button primary add-button" type="button" data-add><span data-add-label>${t(productState.bundle ? 'Комплект в корзину' : 'В корзину')}</span><span data-add-price>` + money.format(product.price + (productState.bundle ? pair.price : 0)) + '</span></button>'
+    + `<div class="product-routes"><p>${t('Подходит для прогулок')}</p><div>` + routeLinks + '</div></div>'
+    + `<div class="product-details"><details><summary>${t('Характеристики')}</summary><p>` + product.spec + '</p></details>'
+    + `<details><summary>${t('Уход')}</summary><p>${t('Промойте загрязнения тёплой водой и дайте изделию высохнуть при комнатной температуре.')}</p></details></div></div></div>`
+    + `<section class="section related"><div class="section-heading"><h2>${t('Может пригодиться')}</h2><a class="text-link" href="#catalog">${t('Весь каталог')}</a></div>`
     + '<div class="product-grid related-grid">' + related.map((item) => shopCard(item, '')).join('') + '</div></section></section>';
 }
 
 function showCartCount() {
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartTrigger = document.querySelector('[data-cart]');
-  cartTrigger.setAttribute('aria-label', 'Корзина, ' + count + ' ' + quantityLabel(count));
+  cartTrigger.setAttribute('aria-label', `${t('Корзина')}, ` + count + ' ' + quantityLabel(count));
   cartTrigger.querySelector('.cart-count').textContent = count;
 }
 
@@ -443,19 +445,19 @@ function renderCart() {
     const product = findProduct(item.id);
     return '<article class="cart-row">' + picture(productImage(product, item.color), '', 'width="74" height="74"')
       + '<div><h3>' + product.name + '</h3><p>' + colorName(item.color) + (item.size ? ' · ' + item.size : '') + '</p>'
-      + '<div class="quantity"><button data-cart-edit="less" data-index="' + index + '" aria-label="Уменьшить количество, ' + product.name + '">−</button>'
-      + '<span>' + item.quantity + '</span><button data-cart-edit="more" data-index="' + index + '" aria-label="Увеличить количество, ' + product.name + '">+</button></div></div>'
+      + '<div class="quantity"><button data-cart-edit="less" data-index="' + index + `" aria-label="${t('Уменьшить количество, ')}` + product.name + '">−</button>'
+      + '<span>' + item.quantity + '</span><button data-cart-edit="more" data-index="' + index + `" aria-label="${t('Увеличить количество, ')}` + product.name + '">+</button></div></div>'
       + '<div class="cart-row-aside"><strong>' + money.format(product.price * item.quantity) + '</strong><button class="quiet" data-cart-edit="delete" data-index="' + index
-      + '" aria-label="Удалить, ' + product.name + '">Удалить</button></div></article>';
+      + `" aria-label="${t('Удалить, ')}` + product.name + `">${t('Удалить')}</button></div></article>`;
   };
   const total = cart.reduce((sum, item) => sum + findProduct(item.id).price * item.quantity, 0);
-  cartDialog.innerHTML = '<div class="dialog-heading"><h2 id="cart-heading">Корзина</h2>' + closeButton + '</div>'
+  cartDialog.innerHTML = `<div class="dialog-heading"><h2 id="cart-heading">${t('Корзина')}</h2>` + closeButton() + '</div>'
     + (purchased
-      ? '<div class="drawer-empty"><h3>Демо-заказ оформлен</h3><p>Спасибо, что прогулялись с нами.</p><button class="button primary" data-close>Продолжить просмотр</button></div>'
+      ? `<div class="drawer-empty"><h3>${t('Демо-заказ оформлен')}</h3><p>${t('Спасибо, что прогулялись с нами.')}</p><button class="button primary" data-close>${t('Продолжить просмотр')}</button></div>`
       : cart.length
-        ? '<div class="cart-rows">' + cart.map(row).join('') + '</div><div class="cart-summary"><p><strong>Итого</strong><strong>' + money.format(total)
-          + '</strong></p><button class="button primary" type="button" data-checkout>Оформить демо-заказ</button></div>'
-        : '<div class="drawer-empty"><h3>Корзина пока пуста</h3><a class="button primary" href="#catalog" data-cart-catalog>В каталог</a></div>');
+        ? '<div class="cart-rows">' + cart.map(row).join('') + `</div><div class="cart-summary"><p><strong>${t('Итого')}</strong><strong>` + money.format(total)
+          + `</strong></p><button class="button primary" type="button" data-checkout>${t('Оформить демо-заказ')}</button></div>`
+        : `<div class="drawer-empty"><h3>${t('Корзина пока пуста')}</h3><a class="button primary" href="#catalog" data-cart-catalog>${t('В каталог')}</a></div>`);
 }
 
 function openCart() {
@@ -466,13 +468,13 @@ function openCart() {
 
 function renderSizeGuide(product) {
   const collar = product.category === 'collar';
-  const sizeRows = collar ? ['24–32 см', '31–42 см', '41–54 см'] : ['38–49 см', '48–64 см', '63–82 см'];
-  sizeDialog.innerHTML = '<div class="dialog-heading"><h2 id="size-heading">Таблица размеров</h2>' + closeButton + '</div>'
+  const sizeRows = collar ? [`24–32 ${t('см')}`, `31–42 ${t('см')}`, `41–54 ${t('см')}`] : [`38–49 ${t('см')}`, `48–64 ${t('см')}`, `63–82 ${t('см')}`];
+  sizeDialog.innerHTML = `<div class="dialog-heading"><h2 id="size-heading">${t('Таблица размеров')}</h2>` + closeButton() + '</div>'
     + '<div class="size-dialog-body"><p>' + (collar
-      ? 'Измерьте шею в месте, где лежит ошейник. Оставьте зазор в два пальца.'
-      : 'Измерьте обхват груди в самой широкой части, сразу за передними лапами. Между лентой и телом должно оставаться место для двух пальцев.') + '</p>'
-    + (!collar ? '<div class="measure-photo">' + picture('trail-fit', 'Собака в шлейке, вид сбоку') + '<span aria-hidden="true"></span></div>' : '')
-    + '<table><thead><tr><th scope="col">Размер</th><th scope="col">' + (collar ? 'Обхват шеи' : 'Обхват груди') + '</th></tr></thead><tbody>'
+      ? t('Измерьте шею в месте, где лежит ошейник. Оставьте зазор в два пальца.')
+      : t('Измерьте обхват груди в самой широкой части, сразу за передними лапами. Между лентой и телом должно оставаться место для двух пальцев.')) + '</p>'
+    + (!collar ? '<div class="measure-photo">' + picture('trail-fit', t('Собака в шлейке, вид сбоку')) + '<span aria-hidden="true"></span></div>' : '')
+    + `<table><thead><tr><th scope="col">${t('Размер')}</th><th scope="col">` + (collar ? t('Обхват шеи') : t('Обхват груди')) + '</th></tr></thead><tbody>'
     + sizeRows.map((value, index) => '<tr><th scope="row">' + ['S', 'M', 'L'][index] + '</th><td>' + value + '</td></tr>').join('') + '</tbody></table></div>';
 }
 
@@ -480,11 +482,11 @@ function focusAfterChange(selector) {
   content.querySelector(selector)?.focus({ preventScroll: true });
 }
 
-function render({ stay = false } = {}) {
+function render({ stay = false, keepSelection = false } = {}) {
   const { view, params } = readHash();
   const current = findProduct(params.get('id')) || products[0];
   if (view === 'catalog') content.innerHTML = catalogPage(params);
-  else if (view === 'product') content.innerHTML = productPage(current, params);
+  else if (view === 'product') content.innerHTML = productPage(current, params, keepSelection);
   else content.innerHTML = homePage();
   drawRoutes();
   cancelAnimationFrame(routeFrame);
@@ -496,8 +498,10 @@ function render({ stay = false } = {}) {
   const catalogNav = document.querySelector('[data-nav="catalog"]');
   if (isCatalog) catalogNav.setAttribute('aria-current', 'page');
   else catalogNav.removeAttribute('aria-current');
-  document.title = (isCatalog ? 'Каталог — ' : view === 'product' ? current.name + ' — ' : '') + 'Нос по ветру';
-  if (view === 'home' && params.get('section') === 'walks') {
+  document.title = view === 'catalog' ? t('Каталог') + ' — ' + t('Нос по ветру')
+    : view === 'product' ? current.name + ' — ' + t('Нос по ветру')
+    : t('Нос по ветру — аксессуары для собак');
+  if (!stay && view === 'home' && params.get('section') === 'walks') {
     requestAnimationFrame(() => document.querySelector('#walks')?.scrollIntoView());
   } else if (!stay) {
     window.scrollTo(0, 0);
@@ -530,10 +534,10 @@ function updateCatalog(params, focus) {
 
 function openFilters() {
   const { category, walk } = catalogParams(readHash().params);
-  filterDialog.innerHTML = '<div class="dialog-heading"><h2 id="filter-heading">Фильтры</h2>' + closeButton + '</div>'
+  filterDialog.innerHTML = `<div class="dialog-heading"><h2 id="filter-heading">${t('Фильтры')}</h2>` + closeButton() + '</div>'
     + '<form class="filter-form drawer-form" data-mobile-filters>' + filters(category, walk?.id || '')
-    + '<div class="filter-actions"><button class="button outline" type="button" data-filter-reset>Сбросить</button>'
-    + '<button class="button primary" type="submit">Показать товары</button></div></form>';
+    + `<div class="filter-actions"><button class="button outline" type="button" data-filter-reset>${t('Сбросить')}</button>`
+    + `<button class="button primary" type="submit">${t('Показать товары')}</button></div></form>`;
   filterDialog.showModal();
 }
 
@@ -625,7 +629,9 @@ document.addEventListener('click', (event) => {
     setHotspotOpen(false);
   }
   if (!button) return;
-  if (button.matches('[data-skip]')) {
+  if (button.matches('[data-language]')) {
+    switchLanguage();
+  } else if (button.matches('[data-skip]')) {
     event.preventDefault();
     content.focus();
   } else if (button.matches('[data-hotspot]')) {
@@ -644,12 +650,12 @@ document.addEventListener('click', (event) => {
     });
     content.querySelector('.map-link').href = '#catalog?walk=' + walk.id;
     drawWalkMap(true);
-    announcement.textContent = 'Маршрут «' + walk.name + '». Подборка обновлена.';
+    announcement.textContent = t('Маршрут «{value}». Подборка обновлена.', walk.name);
   } else if (button.matches('[data-turn]')) {
     const print = button.closest('.print');
     const open = button.getAttribute('aria-expanded') === 'false';
     button.setAttribute('aria-expanded', String(open));
-    button.title = open ? 'Показать фото' : 'Характеристики';
+    button.title = open ? t('Показать фото') : t('Характеристики');
     print.querySelector('.product-photo').inert = open;
     print.querySelector('.print-back').inert = !open;
     if (open) announcement.textContent = print.querySelector('p').textContent;
@@ -728,10 +734,10 @@ document.addEventListener('change', (event) => {
   } else if (target.matches('[data-bundle]')) {
     const { product } = productState;
     productState.bundle = target.checked;
-    content.querySelector('[data-add-label]').textContent = target.checked ? 'Комплект в корзину' : 'В корзину';
+    content.querySelector('[data-add-label]').textContent = target.checked ? t('Комплект в корзину') : t('В корзину');
     const total = content.querySelector('[data-add-price]');
     total.textContent = money.format(product.price + (target.checked ? findProduct(product.pair).price : 0));
-    announcement.textContent = 'Итого ' + total.textContent;
+    announcement.textContent = `${t('Итого')} ` + total.textContent;
     if (!reducedMotion.matches) total.animate([{ opacity: .25, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
   }
 });
@@ -765,5 +771,47 @@ window.addEventListener('hashchange', () => {
   if (!next.params.has('section')) content.focus({ preventScroll: true });
 });
 
-showCartCount();
+function localisePageChrome() {
+  document.documentElement.lang = language;
+  const labels = document.querySelectorAll('[data-local-text], [data-local-label]');
+  labels.forEach((node) => {
+    if (node.dataset.localLabel) node.setAttribute('aria-label', t(node.dataset.localLabel));
+    if (node.dataset.localText) node.textContent = t(node.dataset.localText);
+  });
+  document.querySelector('meta[name="description"]').content = t('Аксессуары для прогулок с собакой — от дома до леса.');
+  const toggle = document.querySelector('[data-language]');
+  const nextLanguage = language === 'en' ? 'ru' : 'en';
+  toggle.textContent = nextLanguage.toUpperCase();
+  toggle.lang = nextLanguage;
+  toggle.setAttribute('aria-label', nextLanguage === 'en' ? 'Switch to English' : 'Переключить на русский');
+}
+
+function refreshLanguage() {
+  const previousWalk = selectedWalk?.id;
+  localiseShopData();
+  selectedWalk = walks.find((walk) => walk.id === previousWalk) || walks.at(-1);
+  money = new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'ru-RU', {
+    style: 'currency', currency: 'RUB', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0
+  });
+  numbers = new Intl.PluralRules(language);
+  localisePageChrome();
+  showCartCount();
+}
+
+function switchLanguage() {
+  setLanguage(language === 'en' ? 'ru' : 'en');
+  refreshLanguage();
+  announcement.textContent = '';
+  render({ stay: true, keepSelection: true });
+}
+
+window.addEventListener('popstate', () => {
+  const nextLanguage = getInitialLanguage();
+  if (nextLanguage === language) return;
+  language = nextLanguage;
+  refreshLanguage();
+  render({ stay: true, keepSelection: true });
+});
+
+refreshLanguage();
 render();

@@ -86,6 +86,9 @@ main:focus { outline: none; }
 .brand-period { color: var(--blue); }
 .header-inner nav, .footer-inner nav { display: flex; align-items: center; gap: clamp(18px, 3.2vw, 48px); font-size: 1rem; font-weight: 670; }
 .header-inner nav a[aria-current], .header-inner nav a:hover, .footer-inner nav a:hover { text-decoration: underline; text-underline-offset: 7px; }
+.header-actions { display: flex; align-items: center; justify-content: end; gap: 10px; }
+.language-toggle { min-width: 44px; min-height: 44px; padding: 0 7px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--blue); font-size: .82rem; line-height: 1; font-weight: 760; }
+.language-toggle:hover { background: var(--sky); }
 .cart-trigger { display: flex; align-items: center; justify-self: end; gap: 10px; min-height: 44px; padding: 6px 10px 6px 14px; border: 1px solid var(--line); border-radius: 30px; background: transparent; font-size: .92rem; font-weight: 680; }
 .cart-trigger:hover { background: var(--white); }
 .cart-count { display: grid; place-items: center; min-width: 24px; min-height: 24px; padding-inline: 4px; border-radius: 99px; background: var(--lime); font-size: .78rem; }
@@ -739,6 +742,8 @@ dialog::backdrop { background: #242a2180; }
 @media (max-width: 780px) {
   .shell { width: calc(100% - 40px); }
   .header-inner { height: 67px; gap: 12px; }
+  .header-actions { gap: 6px; }
+  :lang(en) .map-point { gap: 5px; padding-inline: 8px; font-size: .82rem; }
   .header-inner nav { gap: 16px; font-size: .9rem; }
   .brand { gap: 7px; font-size: 1.08rem; }
   .brand-mark { width: 36px; height: 36px; }
@@ -824,7 +829,10 @@ dialog::backdrop { background: #242a2180; }
 @media (max-width: 510px) {
   .catalog-routes { display: grid; width: 100%; gap: 6px; }
   .shell { width: calc(100% - 32px); }
-  .header-inner nav { gap: 10px; }
+  .header-inner { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 9px; }
+  .header-inner nav { gap: 10px; justify-content: center; }
+  :lang(en) .hotspot-caption { max-width: 91px; width: max-content; line-height: 1.15; white-space: normal; }
+  :lang(en) .product-page h1 { font-size: clamp(2rem, 9vw, 4.25rem); }
   .catalog-controls { gap: 6px; }
   .view-switch { flex: none; }
   .view-switch button { width: 41px; }
@@ -853,6 +861,7 @@ dialog::backdrop { background: #242a2180; }
   .mobile-filter:has(strong) .filter-icon { display: none; }
 }
 @media (max-width: 389px) {
+  :lang(ru) .header-inner .walk-nav { display: none; }
   .catalog-controls { display: grid; grid-template-columns: 1fr auto; }
   .result-count { grid-row: 2; order: 0; }
   .view-switch { justify-self: end; }
@@ -870,6 +879,7 @@ dialog::backdrop { background: #242a2180; }
 }
 @media (max-width: 365px) {
   .walk-nav { display: none; }
+  :lang(en) .map-point { gap: 3px; padding-inline: 5px; font-size: .73rem; }
   .hero h1 { font-size: 12.4vw; }
   .hero-item { left: 56%; }
   .hero-actions { gap: 10px; }

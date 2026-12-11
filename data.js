@@ -1,4 +1,4 @@
-const walks = [
+const walkData = [
   {
     id: 'yard', name: 'Вокруг дома', description: 'На короткий выход во двор',
     image: 'walk-yard', theme: 'peach', picks: ['park', 'wind', 'berry'],
@@ -17,13 +17,13 @@ const walks = [
   },
 ];
 
-const categories = { harness: 'Шлейки', leash: 'Поводки', collar: 'Ошейники', bowl: 'Миски', pouch: 'Сумки' };
+const categoryData = { harness: 'Шлейки', leash: 'Поводки', collar: 'Ошейники', bowl: 'Миски', pouch: 'Сумки' };
 const colors = {
   saffron: ['Шафран', '#c99735'], clay: ['Терракота', '#a44932'], moss: ['Мох', '#758166'], blackberry: ['Ежевика', '#594356'],
   olive: ['Олива', '#586544'], blue: ['Кобальт', '#385d9a'], rose: ['Пыльная роза', '#ba827e'], sand: ['Песок', '#b6a183'], wine: ['Вишня', '#8d473f'],
 };
 
-const products = [
+const productData = [
   {
     id: 'trail', note: 'Мягкая подкладка и кольцо на спине.', name: 'Шлейка «Тропа»', category: 'harness', price: 3290, colors: ['saffron', 'rose'], image: 'product-trail',
     variantImages: { rose: 'trail-rose' }, galleryImage: 'trail-detail', walk: ['yard', 'city', 'forest'], fit: 'trail-fit', pair: 'wind',
@@ -78,3 +78,22 @@ const photoNotes = {
 };
 photoNotes['product-sand'] = photoNotes['product-park'];
 photoNotes['trail-rose'] = photoNotes['trail-detail'];
+
+
+let walks;
+let categories;
+let products;
+
+function localiseShopData() {
+  categories = Object.fromEntries(Object.entries(categoryData).map(([id, name]) => [id, t(name)]));
+  walks = walkData.map((walk) => ({ ...walk, name: t(walk.name), description: t(walk.description) }));
+  products = productData.map((product) => ({
+    ...product,
+    name: t(product.name),
+    description: t(product.description),
+    spec: t(product.spec),
+    note: product.note && t(product.note)
+  }));
+}
+
+localiseShopData();
